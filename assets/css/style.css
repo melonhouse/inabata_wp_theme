@@ -1364,6 +1364,12 @@ html.is-splash .site-header { opacity: 0; visibility: hidden; }
   object-fit: cover;
   animation: hero-zoom 8s var(--ease-out) both;
 }
+/* darkened photo (Figma page-news: 20% black over the image) */
+.page-hero__heading--dim::after {
+  content: "";
+  position: absolute; inset: 0; z-index: -1;
+  background: rgba(0, 0, 0, 0.2);
+}
 .page-hero__inner {
   width: 100%;
   max-width: calc(var(--content-max) + 152px);
@@ -1424,12 +1430,88 @@ html.is-splash .site-header { opacity: 0; visibility: hidden; }
 }
 
 /* body: sections are 150px apart (liquid) */
-.page-business__body { padding-block: var(--section-py); }
+.page-business__body,
+.page-news__body { padding-block: var(--section-py); }
 .page-business__body > section { position: relative; }
 .page-business__body > section + section { margin-top: var(--section-py); }
 .pickup--sub,
 .journal--sub { padding-block: 0; background: none; }
 .pickup--sub .pickup__grid { margin-top: clamp(32px, 3.33vw, 48px); }
+
+/* =========================================================
+   news pages
+   ========================================================= */
+/* ---------- list: /news/, /news/ir/ (Figma page-news) ---------- */
+.news-archive__tabs,
+.news-archive__list { margin-top: clamp(32px, 3.33vw, 48px); }
+.news-archive__list .news__item:last-child { border-bottom: 1px solid var(--color-border); }
+
+/* pagination: ‹ 1 2 3 … 15 › */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 3.33vw, 48px);
+  margin-top: clamp(32px, 3.33vw, 48px);
+}
+.pagination__list { display: flex; align-items: center; gap: clamp(8px, 1.11vw, 16px); }
+.pagination__page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding-inline: 8px;
+  font-family: var(--font-en);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--color-red);
+  border: 1px solid var(--color-red);
+  border-radius: 4px;
+  transition: background-color 0.3s, color 0.3s;
+}
+.pagination__page[aria-current="page"] { color: var(--color-white); background: var(--color-red); }
+.pagination__gap { font-family: var(--font-en); font-size: 14px; color: var(--color-gray-666); }
+.pagination__arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 44px;
+  transition: transform 0.3s var(--ease-out);
+}
+.pagination__arrow img { width: 8px; height: auto; }
+.pagination__arrow--next img { transform: scaleX(-1); }
+span.pagination__arrow { opacity: 0.3; }
+@media (hover: hover) {
+  .pagination__page:not([aria-current]):hover { color: var(--color-white); background: var(--color-red); }
+  a.pagination__arrow--prev:hover { transform: translateX(-3px); }
+  a.pagination__arrow--next:hover { transform: translateX(3px); }
+}
+
+/* ---------- article: /news/{ID}/ (Figma page-news-detail) ---------- */
+.news-article__header {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 1.67vw, 24px);
+  padding-top: clamp(24px, 2.78vw, 40px);
+  border-top: 2px solid var(--color-red);
+}
+.news-article__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.news-article__date {
+  font-size: clamp(16px, 1.46vw, 21px);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--color-title);
+}
+.news-article__title {
+  font-size: clamp(24px, 2.78vw, 40px);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--color-title);
+}
+.news-article__body { margin-top: clamp(32px, 3.33vw, 48px); }
 
 /* =========================================================
    business page
@@ -1452,7 +1534,8 @@ html.is-splash .site-header { opacity: 0; visibility: hidden; }
 
 /* ---------- business-search ---------- */
 .business-search__tabs { margin-top: clamp(32px, 3.33vw, 48px); }
-.business-search__tab-list {
+.business-search__tab-list,
+.tab-list {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1461,7 +1544,8 @@ html.is-splash .site-header { opacity: 0; visibility: hidden; }
   background: #f3f3f3;
   border-radius: var(--radius);
 }
-.business-search__tab {
+.business-search__tab,
+.tab-list__tab {
   position: relative;
   display: flex;
   align-items: center;
@@ -1475,7 +1559,8 @@ html.is-splash .site-header { opacity: 0; visibility: hidden; }
   white-space: nowrap;
   transition: color 0.3s;
 }
-.business-search__tab::after {
+.business-search__tab::after,
+.tab-list__tab::after {
   content: "";
   position: absolute;
   left: 0; right: 0; bottom: 0;
@@ -1485,12 +1570,17 @@ html.is-splash .site-header { opacity: 0; visibility: hidden; }
   transform-origin: right center;
   transition: transform 0.45s var(--ease-out);
 }
-.business-search__tab[aria-selected="true"] { color: var(--color-red); }
-.business-search__tab[aria-selected="true"]::after { transform: scaleX(1); }
-.business-search__tab-icon { flex-shrink: 0; width: 24px; height: 24px; }
+.business-search__tab[aria-selected="true"],
+.tab-list__tab[aria-current="page"] { color: var(--color-red); }
+.business-search__tab[aria-selected="true"]::after,
+.tab-list__tab[aria-current="page"]::after { transform: scaleX(1); }
+.business-search__tab-icon,
+.tab-list__icon { flex-shrink: 0; width: 24px; height: 24px; }
 @media (hover: hover) {
-  .business-search__tab:hover { color: var(--color-red); }
-  .business-search__tab:hover::after { transform: scaleX(1); transform-origin: left center; }
+  .business-search__tab:hover,
+  .tab-list__tab:hover { color: var(--color-red); }
+  .business-search__tab:hover::after,
+  .tab-list__tab:hover::after { transform: scaleX(1); transform-origin: left center; }
 }
 
 /* all panels share one grid cell, so a placeholder is exactly as large as the card grid */
@@ -1643,6 +1733,9 @@ html.is-splash .site-header { opacity: 0; visibility: hidden; }
 .breadcrumb__separator { width: 8px; height: 4px; transform: rotate(90deg); }
 /* nothing follows the current page, so its item shows no separator (e.g. HOME on the top page) */
 .breadcrumb__item:last-child .breadcrumb__separator { display: none; }
+/* a long current page (e.g. a news title) wraps by itself; the levels above it stay on one line */
+.breadcrumb__item:not(:last-child) { flex-shrink: 0; white-space: nowrap; }
+.breadcrumb__item:last-child { min-width: 0; }
 
 .site-footer {
   padding-block: clamp(64px, 8.33vw, 120px);
@@ -1996,6 +2089,14 @@ html.is-splash .site-header { opacity: 0; visibility: hidden; }
   .business-search__tab-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 8px; }
   .business-search__tab { flex-direction: column; gap: 4px; padding: 10px 0; font-size: 11px; line-height: 1.4; letter-spacing: -0.02em; text-align: center; }
   .business-search__tab-icon { width: 22px; height: 22px; }
+
+  /* news pages */
+  .tab-list { gap: 40px; padding: 8px 24px; }
+  .tab-list__tab { gap: 6px; padding: 12px 0; font-size: 15px; }
+  .tab-list__icon { width: 22px; height: 22px; }
+  .pagination { gap: 16px; }
+  .pagination__list { gap: 6px; }
+  .pagination__page { min-width: 36px; height: 36px; padding-inline: 4px; }
   .business-search__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 15px; }
   .search-card { gap: 8px; }
   /* when a title wraps, keep the arrow right after its last word (as on PC) instead of at the far edge */

@@ -215,31 +215,62 @@
   };
 
   /* ---------------------------------------------------------
-     News: category filter
+     News (top page): the tabs load the latest posts of a tag / category from the server
+     (GET data-news-endpoint?filter=… → { html }); each answer is kept for the visit.
      --------------------------------------------------------- */
   const initNewsFilter = () => {
+    const list = document.querySelector('[data-news-list]');
     const tabs = [...document.querySelectorAll('.news__tab')];
-    const items = [...document.querySelectorAll('[data-news-list] .news__item')];
     const empty = document.querySelector('[data-news-empty]');
-    if (!tabs.length) return;
+    if (!list || !tabs.length || !list.dataset.newsEndpoint) return;
+
+    const emptyText = empty ? empty.textContent : '';
+    const cache = new Map([['all', list.innerHTML]]);
+    let request = 0;
+
+    const render = (html) => {
+      list.innerHTML = html;
+      const items = [...list.children];
+      items.forEach((item, i) => {
+        item.classList.add('is-entering');
+        item.style.animationDelay = `${i * 60}ms`;
+      });
+      if (empty) {
+        empty.textContent = emptyText;
+        empty.hidden = items.length > 0;
+      }
+    };
+
+    const load = async (filter) => {
+      if (cache.has(filter)) return cache.get(filter);
+      const url = new URL(list.dataset.newsEndpoint, window.location.href);
+      url.searchParams.set('filter', filter);
+      const response = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error(`news: ${response.status}`);
+      const { html } = await response.json();
+      cache.set(filter, html);
+      return html;
+    };
 
     tabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const filter = tab.dataset.filter;
+      tab.addEventListener('click', async () => {
+        if (tab.getAttribute('aria-pressed') === 'true') return;
         tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
-        let visible = 0;
-        items.forEach((item) => {
-          const show = filter === 'all' || item.dataset.category === filter;
-          item.hidden = !show;
-          item.classList.remove('is-entering');
-          if (show) {
-            void item.offsetWidth; // restart the entrance animation
-            item.classList.add('is-entering');
-            item.style.animationDelay = `${visible * 60}ms`;
-            visible += 1;
+        const current = ++request;
+        list.setAttribute('aria-busy', 'true');
+        try {
+          const html = await load(tab.dataset.filter);
+          if (current === request) render(html);
+        } catch (error) {
+          if (current !== request) return;
+          list.innerHTML = '';
+          if (empty) {
+            empty.textContent = 'ニュースを読み込めませんでした。時間をおいて再度お試しください。';
+            empty.hidden = false;
           }
-        });
-        if (empty) empty.hidden = visible > 0;
+        } finally {
+          if (current === request) list.removeAttribute('aria-busy');
+        }
       });
     });
   };

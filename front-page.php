@@ -1,7 +1,7 @@
 <?php
 /**
  * Top page: key visual (splash → scroll-linked scenes) → hero → news / business / journal / history / pickup.
- * News is static for now (to be linked to posts later).
+ * News: the latest 5 posts of the news post type; the tabs reload the list from the server.
  *
  * @package inabata_wp_theme
  */
@@ -144,82 +144,20 @@ get_header();
               <span class="section-heading__ja">新着情報</span>
             </h2>
             <ul class="news__tabs" aria-label="カテゴリーで絞り込む">
-              <li><button class="news__tab" type="button" data-filter="all" aria-pressed="true">すべて</button></li>
-              <li><button class="news__tab" type="button" data-filter="announcements" aria-pressed="false">お知らせ</button></li>
-              <li><button class="news__tab" type="button" data-filter="press-releases" aria-pressed="false">プレスリリース</button></li>
-              <li><button class="news__tab" type="button" data-filter="business" aria-pressed="false">事業紹介</button></li>
-              <li><button class="news__tab" type="button" data-filter="ir" aria-pressed="false">IRニュース</button></li>
-              <li><button class="news__tab" type="button" data-filter="sustainability" aria-pressed="false">サステナビリティ</button></li>
-              <li><button class="news__tab" type="button" data-filter="careers" aria-pressed="false">採用</button></li>
+              <?php foreach ( inabata_news_home_filters() as $news_filter => $news_filter_label ) : ?>
+              <li><button class="news__tab" type="button" data-filter="<?php echo esc_attr( $news_filter ); ?>" aria-pressed="<?php echo 'all' === $news_filter ? 'true' : 'false'; ?>"><?php echo esc_html( $news_filter_label ); ?></button></li>
+              <?php endforeach; ?>
             </ul>
           </div>
 
-          <ul class="news__list" data-news-list aria-live="polite">
-            <li class="news__item" data-category="ir">
-              <a class="news__link" href="#">
-                <span class="news__item-content">
-                  <span class="news__item-title">格付け維持のお知らせ</span>
-                  <span class="news__item-meta">
-                    <time class="news__item-date" datetime="2025-05-11">2025.05.11</time>
-                    <span class="news__item-category">IRニュース</span>
-                  </span>
-                </span>
-                <span class="icon-circle news__item-icon" aria-hidden="true"><img src="<?php inabata_uri(); ?>/assets/images/icon-arrow-circle-red.svg" alt="" width="10.7071" height="9.93788"></span>
-              </a>
-            </li>
-            <li class="news__item" data-category="ir">
-              <a class="news__link" href="#" data-type="pdf">
-                <span class="news__item-content">
-                  <span class="news__item-title">2027年3月期 第1四半期決算短信〔日本基準〕（連結）<span class="u-visually-hidden">（PDF）</span></span>
-                  <span class="news__item-meta">
-                    <time class="news__item-date" datetime="2025-05-11">2025.05.11</time>
-                    <span class="news__item-category">決算短信</span>
-                  </span>
-                </span>
-                <img class="news__item-icon news__item-icon--pdf" src="<?php inabata_uri(); ?>/assets/images/icon-pdf.svg" alt="" width="24" height="24">
-              </a>
-            </li>
-            <li class="news__item" data-category="announcements">
-              <a class="news__link" href="#" target="_blank" rel="noopener">
-                <span class="news__item-content">
-                  <span class="news__item-title">国内グループ会社ノバセル(株) 本社移転のお知らせ<span class="u-visually-hidden">（新しいタブで開きます）</span></span>
-                  <span class="news__item-meta">
-                    <time class="news__item-date" datetime="2025-05-11">2025.05.11</time>
-                    <span class="news__item-category">お知らせ</span>
-                  </span>
-                </span>
-                <span class="icon-circle news__item-icon" aria-hidden="true"><img src="<?php inabata_uri(); ?>/assets/images/icon-external-red.svg" alt="" width="15" height="16"></span>
-              </a>
-            </li>
-            <li class="news__item" data-category="sustainability">
-              <a class="news__link" href="#">
-                <span class="news__item-content">
-                  <span class="news__item-title">当社ESGサイトが4年連続で優秀企業に選出</span>
-                  <span class="news__item-meta">
-                    <time class="news__item-date" datetime="2025-05-11">2025.05.11</time>
-                    <span class="news__item-category">サステナビリティ</span>
-                  </span>
-                </span>
-                <span class="icon-circle news__item-icon" aria-hidden="true"><img src="<?php inabata_uri(); ?>/assets/images/icon-arrow-circle-red.svg" alt="" width="10.7071" height="9.93788"></span>
-              </a>
-            </li>
-            <li class="news__item" data-category="sustainability">
-              <a class="news__link" href="#">
-                <span class="news__item-content">
-                  <span class="news__item-title">令和8年熊本地震被害に対する支援について</span>
-                  <span class="news__item-meta">
-                    <time class="news__item-date" datetime="2025-05-11">2025.05.11</time>
-                    <span class="news__item-category">サステナビリティ</span>
-                  </span>
-                </span>
-                <span class="icon-circle news__item-icon" aria-hidden="true"><img src="<?php inabata_uri(); ?>/assets/images/icon-arrow-circle-red.svg" alt="" width="10.7071" height="9.93788"></span>
-              </a>
-            </li>
+          <?php $news_items = inabata_news_items_html( inabata_news_home_query() ); ?>
+          <ul class="news__list" data-news-list data-news-endpoint="<?php echo esc_url( rest_url( 'inabata/v1/news' ) ); ?>" aria-live="polite">
+            <?php echo $news_items; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in template-parts/news-item.php ?>
           </ul>
-          <p class="news__empty" data-news-empty hidden>該当するニュースはありません。</p>
+          <p class="news__empty" data-news-empty<?php echo '' === trim( $news_items ) ? '' : ' hidden'; ?>>該当するニュースはありません。</p>
 
           <div class="section-action">
-            <a class="button" href="#">ニュース一覧<svg class="button__icon" width="14.4142" height="13.4142" viewBox="0 0 14.4142 13.4142" fill="none" aria-hidden="true" focusable="false"><path d="M0 6.70711L13 6.70711" stroke="currentColor" stroke-width="2"/><path d="M7 0.707107L13 6.70711L7 12.7071" stroke="currentColor" stroke-width="2"/></svg></a>
+            <a class="button" href="<?php echo esc_url( inabata_news_list_url() ); ?>">ニュース一覧<svg class="button__icon" width="14.4142" height="13.4142" viewBox="0 0 14.4142 13.4142" fill="none" aria-hidden="true" focusable="false"><path d="M0 6.70711L13 6.70711" stroke="currentColor" stroke-width="2"/><path d="M7 0.707107L13 6.70711L7 12.7071" stroke="currentColor" stroke-width="2"/></svg></a>
           </div>
         </div>
       </section>

@@ -16,10 +16,10 @@ get_header();
         <div class="key-visual__background" aria-hidden="true">
           <div class="key-visual__gradient"></div>
           <div class="key-visual__pattern">
-            <div class="key-visual__pattern-layer key-visual__pattern-layer--01"><img src="<?php inabata_uri(); ?>/assets/images/key-visual/pattern-01.svg" alt="" width="1503.91" height="1503.91"></div>
-            <div class="key-visual__pattern-layer key-visual__pattern-layer--02"><img src="<?php inabata_uri(); ?>/assets/images/key-visual/pattern-02.svg" alt="" width="1503.91" height="1503.91"></div>
-            <div class="key-visual__pattern-layer key-visual__pattern-layer--03"><img src="<?php inabata_uri(); ?>/assets/images/key-visual/pattern-03.svg" alt="" width="1503.91" height="1503.91"></div>
-            <div class="key-visual__pattern-layer key-visual__pattern-layer--04"><img src="<?php inabata_uri(); ?>/assets/images/key-visual/pattern-04.svg" alt="" width="1503.91" height="1503.91"></div>
+            <div class="key-visual__pattern-layer key-visual__pattern-layer--01"><img src="<?php inabata_uri(); ?>/assets/images/key-visual/pattern-01.svg" alt="" width="1503.78" height="1503.79"></div>
+            <div class="key-visual__pattern-layer key-visual__pattern-layer--02"><img src="<?php inabata_uri(); ?>/assets/images/key-visual/pattern-02.svg" alt="" width="1503.78" height="1503.79"></div>
+            <div class="key-visual__pattern-layer key-visual__pattern-layer--03"><img src="<?php inabata_uri(); ?>/assets/images/key-visual/pattern-03.svg" alt="" width="1503.78" height="1503.79"></div>
+            <div class="key-visual__pattern-layer key-visual__pattern-layer--04"><img src="<?php inabata_uri(); ?>/assets/images/key-visual/pattern-04.svg" alt="" width="1503.78" height="1503.79"></div>
           </div>
           <div class="key-visual__noise"></div>
         </div>

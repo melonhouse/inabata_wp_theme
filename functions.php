@@ -11,6 +11,9 @@
 defined( 'ABSPATH' ) || exit;
 
 const INABATA_GSAP_VERSION = '3.13.0';
+const INABATA_FONTS_URL    = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Roboto+Condensed:wght@500&family=Roboto:wght@500&display=swap';
+
+require_once __DIR__ . '/inc/news.php';
 
 /**
  * Echo the theme directory URL (for "assets/..." paths in the templates).
@@ -28,7 +31,8 @@ function inabata_business_url() {
 }
 
 /**
- * Breadcrumb items for the footer: HOME, then the current page.
+ * Breadcrumb items (page hero and footer): HOME, then the current page and its parents.
+ * News: HOME › ニュース (› IRニュース) (› article).
  *
  * @return array<int, array{label: string, url: string, current: bool}>
  */
@@ -46,6 +50,29 @@ function inabata_breadcrumb() {
 			'url'     => get_permalink(),
 			'current' => true,
 		);
+	} elseif ( is_post_type_archive( 'news' ) || is_singular( 'news' ) ) {
+		$is_ir   = is_singular( 'news' )
+			? 'ir' === ( inabata_news_term( get_queried_object(), 'news_category' )->slug ?? '' )
+			: 'ir' === inabata_news_current_category();
+		$items[] = array(
+			'label'   => 'ニュース',
+			'url'     => inabata_news_list_url(),
+			'current' => is_post_type_archive( 'news' ) && ! $is_ir,
+		);
+		if ( $is_ir ) {
+			$items[] = array(
+				'label'   => 'IRニュース',
+				'url'     => inabata_news_list_url( 'ir' ),
+				'current' => is_post_type_archive( 'news' ),
+			);
+		}
+		if ( is_singular( 'news' ) ) {
+			$items[] = array(
+				'label'   => get_the_title( get_queried_object() ),
+				'url'     => get_permalink( get_queried_object() ),
+				'current' => true,
+			);
+		}
 	}
 	return $items;
 }
@@ -75,6 +102,9 @@ add_filter(
 		if ( is_front_page() ) {
 			return array( 'title' => '稲畑産業株式会社 | INABATA & Co., Ltd.' );
 		}
+		if ( is_post_type_archive( 'news' ) ) {
+			$parts['title'] = 'ir' === inabata_news_current_category() ? 'IRニュース | ニュース' : 'ニュース';
+		}
 		return array( 'title' => $parts['title'] . ' | 稲畑産業株式会社 | INABATA & Co., Ltd.' );
 	}
 );
@@ -90,6 +120,10 @@ add_action(
 			$description = '当たり前をつなぐ、未来を紡ぐ。稲畑産業株式会社のコーポレートサイトです。';
 		} elseif ( is_page( 'business' ) ) {
 			$description = '稲畑産業の事業紹介。市場・分野、事業部門、エリアから稲畑産業の事業を探せます。';
+		} elseif ( is_post_type_archive( 'news' ) ) {
+			$description = 'ir' === inabata_news_current_category()
+				? '稲畑産業株式会社のIRニュース一覧です。'
+				: '稲畑産業株式会社のニュース一覧です。';
 		} else {
 			return;
 		}
@@ -142,20 +176,36 @@ add_filter(
 	2
 );
 
+/**
+ * Styles also used by the block editor (registered here so the admin can enqueue them too).
+ */
+add_action(
+	'init',
+	function () {
+		wp_register_style( 'inabata-fonts', INABATA_FONTS_URL, array(), null );
+		wp_register_style(
+			'inabata-news-content',
+			get_template_directory_uri() . '/assets/css/news-content.css',
+			array(),
+			inabata_file_version( 'assets/css/news-content.css' )
+		);
+	}
+);
+
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		// The pages are hand-written templates, not block content: drop the block editor styles.
-		wp_dequeue_style( 'wp-block-library' );
+		if ( is_singular( 'news' ) ) {
+			// The article body is block content: keep the core block styles, add the theme's own.
+			wp_enqueue_style( 'inabata-news-content' );
+		} else {
+			// The other pages are hand-written templates: drop the block editor styles.
+			wp_dequeue_style( 'wp-block-library' );
+		}
 		wp_dequeue_style( 'classic-theme-styles' );
 		wp_dequeue_style( 'global-styles' );
 
-		wp_enqueue_style(
-			'inabata-fonts',
-			'https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Roboto+Condensed:wght@500&family=Roboto:wght@500&display=swap',
-			array(),
-			null
-		);
+		wp_enqueue_style( 'inabata-fonts' );
 		wp_enqueue_style(
 			'inabata-style',
 			get_template_directory_uri() . '/assets/css/style.css',

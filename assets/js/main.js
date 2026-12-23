@@ -215,31 +215,62 @@
   };
 
   /* ---------------------------------------------------------
-     News: category filter
+     News (top page): the tabs load the latest posts of a tag / category from the server
+     (GET data-news-endpoint?filter=… → { html }); each answer is kept for the visit.
      --------------------------------------------------------- */
   const initNewsFilter = () => {
+    const list = document.querySelector('[data-news-list]');
     const tabs = [...document.querySelectorAll('.news__tab')];
-    const items = [...document.querySelectorAll('[data-news-list] .news__item')];
     const empty = document.querySelector('[data-news-empty]');
-    if (!tabs.length) return;
+    if (!list || !tabs.length || !list.dataset.newsEndpoint) return;
+
+    const emptyText = empty ? empty.textContent : '';
+    const cache = new Map([['all', list.innerHTML]]);
+    let request = 0;
+
+    const render = (html) => {
+      list.innerHTML = html;
+      const items = [...list.children];
+      items.forEach((item, i) => {
+        item.classList.add('is-entering');
+        item.style.animationDelay = `${i * 60}ms`;
+      });
+      if (empty) {
+        empty.textContent = emptyText;
+        empty.hidden = items.length > 0;
+      }
+    };
+
+    const load = async (filter) => {
+      if (cache.has(filter)) return cache.get(filter);
+      const url = new URL(list.dataset.newsEndpoint, window.location.href);
+      url.searchParams.set('filter', filter);
+      const response = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error(`news: ${response.status}`);
+      const { html } = await response.json();
+      cache.set(filter, html);
+      return html;
+    };
 
     tabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const filter = tab.dataset.filter;
+      tab.addEventListener('click', async () => {
+        if (tab.getAttribute('aria-pressed') === 'true') return;
         tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
-        let visible = 0;
-        items.forEach((item) => {
-          const show = filter === 'all' || item.dataset.category === filter;
-          item.hidden = !show;
-          item.classList.remove('is-entering');
-          if (show) {
-            void item.offsetWidth; // restart the entrance animation
-            item.classList.add('is-entering');
-            item.style.animationDelay = `${visible * 60}ms`;
-            visible += 1;
+        const current = ++request;
+        list.setAttribute('aria-busy', 'true');
+        try {
+          const html = await load(tab.dataset.filter);
+          if (current === request) render(html);
+        } catch (error) {
+          if (current !== request) return;
+          list.innerHTML = '';
+          if (empty) {
+            empty.textContent = 'ニュースを読み込めませんでした。時間をおいて再度お試しください。';
+            empty.hidden = false;
           }
-        });
-        if (empty) empty.hidden = visible > 0;
+        } finally {
+          if (current === request) list.removeAttribute('aria-busy');
+        }
       });
     });
   };
@@ -400,6 +431,7 @@
      Background pattern: two fans of lines (a / b) joined at one vertex.
      The vertex sits at the horizontal centre of the section, at a random
      height within the section title; rotation and spread drift randomly.
+     The fans' axis stays within 45° above / below the horizontal (Figma 8479:3627).
      --------------------------------------------------------- */
   // smooth pseudo-random signal in [-1, 1] (sum of incommensurate sines)
   const makeNoise = (speed = 1) => {
@@ -413,12 +445,13 @@
   };
 
   const DEG = Math.PI / 180;
+  const FAN_MAX_TILT = 45 * DEG; // the axis tilts at most this far from the horizontal
 
   class LineFan {
     constructor({ color, alpha, lines = 22 }) {
       Object.assign(this, { color, alpha, lines });
       this.geometry = []; // last drawn lines (unbent): vx, vy, cx, cy, ex, ey, ux, uy per line
-      this.baseAngle = Math.random() * Math.PI; // a and b point opposite ways, so 180° covers every rotation
+      this.baseAngle = Math.random() < 0.5 ? 0 : Math.PI; // horizontal; which fan points right is random
       this.n = {};
       ['angle', 'y', 'aFrom', 'aTo', 'bFrom', 'bTo', 'aR1', 'aR2', 'bR1', 'bR2', 'bend']
         .forEach((key) => { this.n[key] = makeNoise(key === 'angle' ? 0.6 : 1); });
@@ -529,7 +562,8 @@
       const unit = Math.max(w, 640 * dpr); // ≈ the 1440px square in the Figma reference
       const vx = w / 2;
       const vy = band.top + band.height * (0.5 + 0.5 * n.y(t));
-      const dir = this.baseAngle + 75 * DEG * n.angle(t);
+      const tilt = Math.max(-1, Math.min(1, n.angle(t))) * FAN_MAX_TILT;
+      const dir = this.baseAngle + tilt;
       const bend = 0.42 + 0.1 * n.bend(t);
       const diagonal = Math.hypot(w, h);
       // spread: each end of each fan swings independently, so a and b open asymmetrically
@@ -722,12 +756,13 @@
   const KV_TOUCH_FAR = REPEL_TOUCH_FAR;
 
   // line data of pattern-01..04.svg (viewBox 0 0 1503.91 1503.91): [x1, y1, x2, y2, …] per layer.
+  // alpha = layer opacity × stroke opacity (Figma 8389:2344: 0.4 × 0.6, 0.6 × 0.7, 0.8 × 0.8, 1 × 0.9).
   // Inlined (not fetched) so it also works when index.html is opened as a file.
   const KV_PATTERN_LINES = [
-    { alpha: 0.28, lines: [1503.9, 1503.41, 0.5, 1488.32, 0.5, 1417.45, 1432.31, 1502.69, 0.5, 1346.58, 1360.72, 1501.97, 0.5, 1275.71, 1289.13, 1501.25, 0.5, 1204.83, 1217.54, 1500.53, 0.5, 1133.96, 1145.95, 1499.82, 0.5, 1063.09, 1074.36, 1499.1, 0.5, 992.22, 1002.77, 1498.38, 0.5, 921.35, 931.18, 1497.66, 0.5, 850.47, 859.59, 1496.94, 0.5, 779.6, 788, 1496.22, 0.5, 708.73, 716.41, 1495.51, 0.5, 637.86, 644.82, 1494.79, 0.5, 566.98, 573.22, 1494.07, 0.5, 496.11, 501.63, 1493.35, 0.5, 425.24, 430.04, 1492.63, 0.5, 354.37, 358.45, 1491.91, 0.5, 283.49, 286.86, 1491.2, 0.5, 212.62, 215.27, 1490.48, 0.5, 141.75, 143.68, 1489.76, 0.5, 70.88, 72.09, 1489.04, 0.5, 0, 0.5, 1488.32] },
-    { alpha: 0.48, lines: [1503.4, 0.01, 1488.32, 1503.42, 1417.45, 1503.42, 1502.68, 71.61, 1346.57, 1503.41, 1501.97, 143.19, 1275.7, 1503.42, 1501.25, 214.78, 1204.83, 1503.42, 1500.53, 286.38, 1133.96, 1503.42, 1499.81, 357.96, 1063.08, 1503.42, 1499.09, 429.56, 992.21, 1503.42, 1498.37, 501.14, 921.34, 1503.42, 1497.66, 572.74, 850.47, 1503.42, 1496.94, 644.33, 779.6, 1503.42, 1496.22, 715.91, 708.72, 1503.42, 1495.5, 787.5, 637.85, 1503.42, 1494.78, 859.1, 566.98, 1503.42, 1494.06, 930.68, 496.11, 1503.42, 1493.35, 1002.28, 425.23, 1503.42, 1492.63, 1073.87, 354.36, 1503.42, 1491.91, 1145.45, 283.49, 1503.42, 1491.19, 1217.05, 212.62, 1503.42, 1490.47, 1288.65, 141.74, 1503.42, 1489.75, 1360.23, 70.87, 1503.42, 1489.04, 1431.82, 0, 1503.42, 1488.32, 1503.42] },
-    { alpha: 0.72, lines: [0.01, 0.5, 1503.41, 15.59, 1503.41, 86.46, 71.59, 1.22, 1503.4, 157.33, 143.19, 1.94, 1503.41, 228.2, 214.78, 2.66, 1503.41, 299.08, 286.37, 3.38, 1503.4, 369.95, 357.95, 4.09, 1503.41, 440.82, 429.55, 4.81, 1503.41, 511.69, 501.13, 5.53, 1503.41, 582.57, 572.73, 6.25, 1503.41, 653.44, 644.33, 6.97, 1503.41, 724.31, 715.91, 7.69, 1503.41, 795.18, 787.5, 8.4, 1503.41, 866.05, 859.1, 9.12, 1503.41, 936.93, 930.68, 9.84, 1503.41, 1007.8, 1002.28, 10.56, 1503.41, 1078.67, 1073.87, 11.28, 1503.41, 1149.54, 1145.45, 12, 1503.41, 1220.42, 1217.05, 12.71, 1503.41, 1291.29, 1288.64, 13.43, 1503.41, 1362.16, 1360.22, 14.15, 1503.41, 1433.03, 1431.82, 14.87, 1503.41, 1503.91, 1503.41, 15.59] },
-    { alpha: 1.0, lines: [0.5, 1503.91, 15.58, 0.5, 86.46, 0.5, 1.22, 1432.31, 157.33, 0.5, 1.94, 1360.72, 228.2, 0.5, 2.65, 1289.13, 299.07, 0.5, 3.37, 1217.54, 369.94, 0.5, 4.09, 1145.95, 440.82, 0.5, 4.81, 1074.36, 511.69, 0.5, 5.53, 1002.77, 582.56, 0.5, 6.25, 931.18, 653.43, 0.5, 6.96, 859.59, 724.31, 0.5, 7.68, 788, 795.18, 0.5, 8.4, 716.41, 866.05, 0.5, 9.12, 644.82, 936.92, 0.5, 9.84, 573.23, 1007.8, 0.5, 10.56, 501.64, 1078.67, 0.5, 11.27, 430.05, 1149.54, 0.5, 11.99, 358.46, 1220.41, 0.5, 12.71, 286.87, 1291.28, 0.5, 13.43, 215.28, 1362.16, 0.5, 14.15, 143.68, 1433.03, 0.5, 14.86, 72.09, 1503.9, 0.5, 15.58, 0.5] },
+    { alpha: 0.24, lines: [1503.9, 1503.41, 0.5, 1488.32, 0.5, 1417.45, 1432.31, 1502.69, 0.5, 1346.58, 1360.72, 1501.97, 0.5, 1275.71, 1289.13, 1501.25, 0.5, 1204.83, 1217.54, 1500.53, 0.5, 1133.96, 1145.95, 1499.82, 0.5, 1063.09, 1074.36, 1499.1, 0.5, 992.22, 1002.77, 1498.38, 0.5, 921.35, 931.18, 1497.66, 0.5, 850.47, 859.59, 1496.94, 0.5, 779.6, 788, 1496.22, 0.5, 708.73, 716.41, 1495.51, 0.5, 637.86, 644.82, 1494.79, 0.5, 566.98, 573.22, 1494.07, 0.5, 496.11, 501.63, 1493.35, 0.5, 425.24, 430.04, 1492.63, 0.5, 354.37, 358.45, 1491.91, 0.5, 283.49, 286.86, 1491.2, 0.5, 212.62, 215.27, 1490.48, 0.5, 141.75, 143.68, 1489.76, 0.5, 70.88, 72.09, 1489.04, 0.5, 0, 0.5, 1488.32] },
+    { alpha: 0.42, lines: [1503.4, 0.01, 1488.32, 1503.42, 1417.45, 1503.42, 1502.68, 71.61, 1346.57, 1503.41, 1501.97, 143.19, 1275.7, 1503.42, 1501.25, 214.78, 1204.83, 1503.42, 1500.53, 286.38, 1133.96, 1503.42, 1499.81, 357.96, 1063.08, 1503.42, 1499.09, 429.56, 992.21, 1503.42, 1498.37, 501.14, 921.34, 1503.42, 1497.66, 572.74, 850.47, 1503.42, 1496.94, 644.33, 779.6, 1503.42, 1496.22, 715.91, 708.72, 1503.42, 1495.5, 787.5, 637.85, 1503.42, 1494.78, 859.1, 566.98, 1503.42, 1494.06, 930.68, 496.11, 1503.42, 1493.35, 1002.28, 425.23, 1503.42, 1492.63, 1073.87, 354.36, 1503.42, 1491.91, 1145.45, 283.49, 1503.42, 1491.19, 1217.05, 212.62, 1503.42, 1490.47, 1288.65, 141.74, 1503.42, 1489.75, 1360.23, 70.87, 1503.42, 1489.04, 1431.82, 0, 1503.42, 1488.32, 1503.42] },
+    { alpha: 0.64, lines: [0.01, 0.5, 1503.41, 15.59, 1503.41, 86.46, 71.59, 1.22, 1503.4, 157.33, 143.19, 1.94, 1503.41, 228.2, 214.78, 2.66, 1503.41, 299.08, 286.37, 3.38, 1503.4, 369.95, 357.95, 4.09, 1503.41, 440.82, 429.55, 4.81, 1503.41, 511.69, 501.13, 5.53, 1503.41, 582.57, 572.73, 6.25, 1503.41, 653.44, 644.33, 6.97, 1503.41, 724.31, 715.91, 7.69, 1503.41, 795.18, 787.5, 8.4, 1503.41, 866.05, 859.1, 9.12, 1503.41, 936.93, 930.68, 9.84, 1503.41, 1007.8, 1002.28, 10.56, 1503.41, 1078.67, 1073.87, 11.28, 1503.41, 1149.54, 1145.45, 12, 1503.41, 1220.42, 1217.05, 12.71, 1503.41, 1291.29, 1288.64, 13.43, 1503.41, 1362.16, 1360.22, 14.15, 1503.41, 1433.03, 1431.82, 14.87, 1503.41, 1503.91, 1503.41, 15.59] },
+    { alpha: 0.9, lines: [0.5, 1503.91, 15.58, 0.5, 86.46, 0.5, 1.22, 1432.31, 157.33, 0.5, 1.94, 1360.72, 228.2, 0.5, 2.65, 1289.13, 299.07, 0.5, 3.37, 1217.54, 369.94, 0.5, 4.09, 1145.95, 440.82, 0.5, 4.81, 1074.36, 511.69, 0.5, 5.53, 1002.77, 582.56, 0.5, 6.25, 931.18, 653.43, 0.5, 6.96, 859.59, 724.31, 0.5, 7.68, 788, 795.18, 0.5, 8.4, 716.41, 866.05, 0.5, 9.12, 644.82, 936.92, 0.5, 9.84, 573.23, 1007.8, 0.5, 10.56, 501.64, 1078.67, 0.5, 11.27, 430.05, 1149.54, 0.5, 11.99, 358.46, 1220.41, 0.5, 12.71, 286.87, 1291.28, 0.5, 13.43, 215.28, 1362.16, 0.5, 14.15, 143.68, 1433.03, 0.5, 14.86, 72.09, 1503.9, 0.5, 15.58, 0.5] },
   ];
 
   const initKeyVisualLines = ({ stage, pattern, layers, hero, gsap }) => {
@@ -883,7 +918,7 @@
       const repel = updatePointer(now, segs);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      ctx.lineWidth = 1.15; // the SVG strokes are stretched a little with their box
+      ctx.lineWidth = 0.5 * 1.15; // stroke 0.5 (Figma: 0.75, thinned on request), stretched a little with the SVG's box
       let s4 = 0;
       sets.forEach((set) => {
         set.forEach((line) => {

@@ -1,26 +1,26 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1503.9" height="1503.92" viewBox="0 0 1503.9 1503.92" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1503.78" height="1503.79" viewBox="0 0 1503.78 1503.79" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="hero-background-pattern__layer-02" opacity="0.6">
-<path id="pattern-line-01" d="M1503.4 0.00501504L1488.32 1503.42" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-02" d="M1417.45 1503.42L1502.68 71.605" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-03" d="M1346.57 1503.41L1501.97 143.195" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-04" d="M1275.7 1503.42L1501.25 214.785" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-05" d="M1204.83 1503.42L1500.53 286.375" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-06" d="M1133.96 1503.42L1499.81 357.965" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-07" d="M1063.08 1503.42L1499.09 429.555" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-08" d="M992.21 1503.42L1498.37 501.145" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-09" d="M921.34 1503.42L1497.66 572.735" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-10" d="M850.47 1503.42L1496.94 644.325" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-11" d="M779.6 1503.42L1496.22 715.915" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-12" d="M708.72 1503.42L1495.5 787.505" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-13" d="M637.85 1503.42L1494.78 859.095" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-14" d="M566.98 1503.42L1494.06 930.685" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-15" d="M496.11 1503.42L1493.35 1002.28" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-16" d="M425.23 1503.42L1492.63 1073.87" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-17" d="M354.36 1503.42L1491.91 1145.45" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-18" d="M283.49 1503.42L1491.19 1217.05" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-19" d="M212.62 1503.42L1490.47 1288.65" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-20" d="M141.74 1503.42L1489.75 1360.23" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-21" d="M70.87 1503.42L1489.04 1431.82" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
-<path id="pattern-line-22" d="M0 1503.42H1488.32" stroke-miterlimit="10" stroke="white" stroke-opacity="0.8"/>
+<path id="pattern-line-01" d="M1503.4 0.00376128L1488.32 1503.41" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-02" d="M1417.45 1503.41L1502.68 71.6038" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-03" d="M1346.57 1503.41L1501.97 143.194" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-04" d="M1275.7 1503.41L1501.25 214.784" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-05" d="M1204.83 1503.41L1500.53 286.374" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-06" d="M1133.96 1503.41L1499.81 357.964" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-07" d="M1063.08 1503.41L1499.09 429.554" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-08" d="M992.21 1503.41L1498.37 501.144" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-09" d="M921.34 1503.41L1497.66 572.734" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-10" d="M850.47 1503.41L1496.94 644.324" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-11" d="M779.6 1503.41L1496.22 715.914" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-12" d="M708.72 1503.41L1495.5 787.504" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-13" d="M637.85 1503.41L1494.78 859.094" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-14" d="M566.98 1503.41L1494.06 930.684" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-15" d="M496.11 1503.41L1493.35 1002.27" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-16" d="M425.23 1503.41L1492.63 1073.86" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-17" d="M354.36 1503.41L1491.91 1145.45" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-18" d="M283.49 1503.41L1491.19 1217.04" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-19" d="M212.62 1503.41L1490.47 1288.64" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-20" d="M141.74 1503.41L1489.75 1360.23" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-21" d="M70.87 1503.41L1489.04 1431.82" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
+<path id="pattern-line-22" d="M0 1503.41H1488.32" stroke-width="0.5" stroke-miterlimit="10" stroke="white" stroke-opacity="0.7"/>
 </g>
 </svg>
